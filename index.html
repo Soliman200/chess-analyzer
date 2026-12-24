@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>تحليل ماتش شطرنج</title>
 <meta name="theme-color" content="#0f766e" />
-<meta name="description" content="حلّل أي ماتش شطرنج من لينك lichess أو chess.com: تقييم كل نقلة، تصنيف النقلات، أحسن نقلة بدل الغلطة، ودقة كل لاعب." />
+<meta name="description" content="حلّل أي ماتش شطرنج من لينك lichess أو chess.com: لوحة شطرنج، تقييم كل نقلة، تصنيف النقلات زي chess.com، دقة كل لاعب." />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" href="icon-192.png" />
 <link rel="apple-touch-icon" href="icon-192.png" />
@@ -13,40 +13,29 @@
 <meta name="apple-mobile-web-app-title" content="تحليل شطرنج" />
 <style>
   :root{
-    --bg:#f4f6f8; --card:#ffffff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+    --bg:#f4f6f8; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb;
     --brand:#0f766e; --brand-soft:#e6f4f1;
-    --best:#1b8a5a; --excellent:#2f9e6b; --good:#6b7280; --inaccuracy:#c9971a; --mistake:#dd6b20; --blunder:#c53030;
+    --brilliant:#1ba8a8; --great:#3b7dd8; --best:#1b8a5a; --good:#5b8f5b;
+    --book:#8b6f47; --inaccuracy:#d1a017; --mistake:#e07a2f; --blunder:#c53030;
     --radius:14px;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
-  body{
-    background:var(--bg); color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Naskh Arabic","Helvetica Neue",Arial,sans-serif;
-    font-size:16px; line-height:1.6; -webkit-text-size-adjust:100%;
-    padding:14px 14px 40px;
-  }
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%;padding:14px 14px 40px}
   .wrap{max-width:680px;margin:0 auto}
   header{text-align:center;padding:8px 0 14px}
-  header h1{margin:0;font-size:21px;letter-spacing:0}
+  header h1{margin:0;font-size:21px}
   header p{margin:4px 0 0;color:var(--muted);font-size:13px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
   label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-  input[type=url],input[type=text],textarea,select{
-    width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);
-    font-size:15px;font-family:inherit;direction:ltr;text-align:left;
-  }
-  textarea{min-height:90px;direction:ltr;text-align:left;font-size:13px;line-height:1.45}
-  select{background:#fff;direction:rtl;text-align:right}
+  input[type=url],input[type=text],textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:15px;font-family:inherit;direction:ltr;text-align:left}
+  textarea{min-height:90px;font-size:13px;line-height:1.45}
+  select{direction:rtl;text-align:right}
   input:focus,textarea:focus,select:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
   .row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
   .row .grow{flex:1 1 140px}
-  button{
-    font-family:inherit;font-size:16px;font-weight:600;border:0;border-radius:11px;padding:12px 18px;
-    background:var(--brand);color:#fff;cursor:pointer;flex:1 1 160px;
-  }
+  button{font-family:inherit;font-size:16px;font-weight:600;border:0;border-radius:11px;padding:12px 18px;background:var(--brand);color:#fff;cursor:pointer;flex:1 1 160px}
   button:disabled{opacity:.55;cursor:default}
-  button.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand);flex:0 0 auto;padding:10px 14px;font-size:14px}
   details{margin-top:12px}
   summary{cursor:pointer;font-size:13px;color:var(--brand)}
   .hint{font-size:12.5px;color:var(--muted);margin:8px 0 0}
@@ -58,47 +47,69 @@
   .hidden{display:none !important}
   .game{display:flex;flex-direction:column;gap:6px}
   .players{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
-  .players span small{font-weight:400;color:var(--muted);font-size:12px}
+  .players small{font-weight:400;color:var(--muted);font-size:12px}
   .meta{color:var(--muted);font-size:13px;display:flex;gap:10px;flex-wrap:wrap}
   .res{font-weight:700;color:var(--brand);font-size:14px}
+  .num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+  /* board */
+  .boardwrap{display:flex;flex-direction:column;gap:8px;align-items:center}
+  .board{width:100%;max-width:420px;aspect-ratio:1/1;direction:ltr;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:10px;overflow:hidden;border:1px solid #cfd8dc;user-select:none}
+  .sq{position:relative;display:flex;align-items:center;justify-content:center}
+  .sq.light{background:#eef2f5}
+  .sq.dark{background:#8fa3b0}
+  .sq .pc{font-size:min(10vw,44px);line-height:1;pointer-events:none}
+  .sq .pc.w{color:#fff;text-shadow:0 0 1px #2b3a42,1px 1px 0 #2b3a42,-1px -1px 0 #2b3a42,1px -1px 0 #2b3a42,-1px 1px 0 #2b3a42}
+  .sq .pc.b{color:#1f2937;text-shadow:0 0 1px #cbd5e1,1px 1px 0 rgba(255,255,255,.6)}
+  .sq .co{position:absolute;bottom:1px;left:2px;font-size:9px;color:#4b5563;opacity:.75}
+  .sq .co2{position:absolute;bottom:1px;right:2px;font-size:9px;color:#4b5563;opacity:.75}
+  .sq .bdg{position:absolute;top:1px;right:1px;width:19px;height:19px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .sq .from{position:absolute;inset:0;background:rgba(255,214,102,.45)}
+  .sq .to{position:absolute;inset:0;background:rgba(120,190,255,.45)}
+  .nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;width:100%;direction:ltr}
+  .nav button{flex:0 0 auto;padding:9px 13px;font-size:14px;background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .nav button:active{background:#eef2f5}
+  .movecap{font-size:14px;font-weight:600;text-align:center;min-height:22px}
+  .movecap .badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#fff;padding:2px 8px;border-radius:99px;margin-inline-start:6px}
+
   .accgrid{display:flex;gap:10px;text-align:center}
   .accbox{flex:1;background:#fafbfc;border:1px solid var(--line);border-radius:12px;padding:10px}
   .accbox .big{font-size:30px;font-weight:700;line-height:1.1}
   .accbox .nm{font-size:13px;color:var(--muted);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .accbox .sub{font-size:11.5px;color:var(--muted);margin-top:4px}
-  .evalbar{height:26px;border-radius:8px;overflow:hidden;background:#2b2f36;position:relative;display:flex;direction:ltr}
+  .evalbar{height:24px;border-radius:8px;overflow:hidden;background:#2b2f36;position:relative;display:flex;direction:ltr}
   .evalbar i{display:block;height:100%;background:#f8fafc}
-  .evalbar b{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);font-weight:600}
+  .evalbar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);font-weight:600}
   .chart{width:100%;height:auto;display:block;margin-top:10px}
   .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12px;color:var(--muted)}
   .legend span{display:inline-flex;align-items:center;gap:5px}
   .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+
   table.mv{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
   table.mv th{font-size:12px;color:var(--muted);font-weight:500;padding:4px 6px;text-align:right;border-bottom:1px solid var(--line)}
-  table.mv td{padding:6px;border-bottom:1px solid #f1f3f5;vertical-align:middle}
-  table.mv td.n{width:34px;color:var(--muted);font-size:12.5px;text-align:center;font-variant-numeric:tabular-nums}
+  table.mv td{padding:6px;border-bottom:1px solid #f1f3f5;vertical-align:middle;cursor:pointer}
+  table.mv td.n{width:34px;color:var(--muted);font-size:12.5px;text-align:center;cursor:default}
   table.mv td.c{border-right:3px solid transparent}
   table.mv td.c .san{font-weight:600;direction:ltr;unicode-bidi:isolate;display:inline-block}
-  table.mv td.c .ev{color:var(--muted);font-size:12px;margin-inline-start:6px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
-  .num{direction:ltr;unicode-bidi:isolate;display:inline-block}
-  td.best{border-right-color:var(--best);background:#f2faf6}
-  td.excellent{border-right-color:var(--excellent)}
-  td.good{border-right-color:var(--good)}
-  td.inaccuracy{border-right-color:var(--inaccuracy);background:#fdf9ee}
-  td.mistake{border-right-color:var(--mistake);background:#fdf4ec}
-  td.blunder{border-right-color:var(--blunder);background:#fdf0f0}
+  table.mv td.c .ev{color:var(--muted);font-size:12px;margin-inline-start:6px;direction:ltr;unicode-bidi:isolate;display:inline-block}
+  table.mv td.c .mk{display:inline-block;font-weight:700;margin-inline-start:3px;font-size:12px}
+  table.mv tr.cur td{background:#eef7f5}
+  td.brilliant{border-right-color:var(--brilliant)} td.great{border-right-color:var(--great)}
+  td.best{border-right-color:var(--best)} td.good{border-right-color:var(--good)}
+  td.book{border-right-color:var(--book)} td.inaccuracy{border-right-color:var(--inaccuracy);background:#fdf9ee}
+  td.mistake{border-right-color:var(--mistake);background:#fdf4ec} td.blunder{border-right-color:var(--blunder);background:#fdf0f0}
   .advice{display:flex;flex-direction:column;gap:8px}
-  .adv{border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:13.5px;background:#fcfcfd}
+  .adv{border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:13.5px;background:#fcfcfd;cursor:pointer}
   .adv .hd{font-weight:700;font-size:13px;margin-bottom:3px}
   .adv .mv{font-family:inherit;direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:600}
-  .adv .evv{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
+  .adv .evv{direction:ltr;unicode-bidi:isolate;display:inline-block}
   .adv .why{color:var(--muted);font-size:12.5px}
   .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;color:#fff;font-weight:600}
-  .tag.blunder{background:var(--blunder)} .tag.mistake{background:var(--mistake)} .tag.inaccuracy{background:var(--inaccuracy)}
-  .tag.best{background:var(--best)} .tag.excellent{background:var(--excellent)} .tag.good{background:var(--good)}
+  .tag.brilliant{background:var(--brilliant)} .tag.great{background:var(--great)} .tag.best{background:var(--best)}
+  .tag.good{background:var(--good)} .tag.book{background:var(--book)} .tag.inaccuracy{background:var(--inaccuracy)}
+  .tag.mistake{background:var(--mistake)} .tag.blunder{background:var(--blunder)}
   h2{font-size:15px;margin:0 0 10px}
   .foot{text-align:center;color:var(--muted);font-size:11.5px;margin-top:16px;line-height:1.7}
-  .kbd{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;display:inline-block;background:#eef1f4;padding:1px 5px;border-radius:5px;font-size:12px}
   @media (max-width:400px){ body{padding:10px 10px 30px} .accbox .big{font-size:25px} }
 </style>
 </head>
@@ -106,7 +117,7 @@
 <div class="wrap">
   <header>
     <h1>تحليل ماتش شطرنج</h1>
-    <p>الزق لينك الماتش، والتطبيق يحلله نقلة نقلة بمحرك Stockfish</p>
+    <p>الزق لينك الماتش، وشوف اللوحة نقلة بنقلة مع تصنيف كل نقلة زي chess.com</p>
   </header>
 
   <section class="card" id="form">
@@ -142,19 +153,29 @@
 
   <section id="result" class="hidden">
     <div class="card game" id="gameCard"></div>
+    <div class="card" id="boardCard">
+      <div class="boardwrap">
+        <div class="movecap" id="movecap"></div>
+        <div class="board" id="board"></div>
+        <div class="nav">
+          <button id="navStart" title="البداية">⏮</button>
+          <button id="navPrev" title="النقلة السابقة">◀</button>
+          <button id="navNext" title="النقلة اللي بعدها">▶</button>
+          <button id="navEnd" title="النهاية">⏭</button>
+          <button id="navFlip" title="اقلب اللوحة">⇅ اقلب</button>
+        </div>
+        <div class="evalbar" id="evalbar"><i style="width:50%"></i><b>0.0</b></div>
+      </div>
+    </div>
     <div class="card" id="accCard"></div>
     <div class="card" id="chartCard"></div>
     <div class="card" id="adviceCard"></div>
     <div class="card" id="movesCard"></div>
   </section>
 
-  <p class="foot">
-    التحليل بيشتغل بمحرك Stockfish جوه المتصفح. الدقة والتصنيفات تقديرية ومش بديل عن تحليل مدرب.
-  </p>
+  <p class="foot">التحليل بيشتغل بمحرك Stockfish جوه المتصفح. الدقة والتصنيفات تقديرية ومش بديل عن تحليل مدرب.</p>
 </div>
-
-<script>
-/**
+<script>/**
  * Bundled by jsDelivr using Rollup v4.62.2 and esbuild v0.28.1.
  * Original file: /npm/chess.js@1.4.0/dist/esm/chess.js
  *
@@ -175,34 +196,30 @@ function ts(f){return f!==null?{comment:f,variations:[]}:{variations:[]}}functio
 `;for(let e=S.a8;e<=S.h1;e++){if(Z(e)===0&&(t+=" "+"87654321"[j(e)]+" |"),this._board[e]){const s=this._board[e].type,n=this._board[e].color===I?s.toUpperCase():s.toLowerCase();t+=" "+n+" "}else t+=" . ";e+1&136&&(t+=`|
 `,e+=8)}return t+=`   +------------------------+
 `,t+="     a  b  c  d  e  f  g  h",t}perft(t){const e=this._moves({legal:!1});let s=0;const r=this._turn;for(let n=0,c=e.length;n<c;n++)this._makeMove(e[n]),this._isKingAttacked(r)||(t-1>0?s+=this.perft(t-1):s++),this._undoMove();return s}setTurn(t){return this._turn==t?!1:(this.move("--"),!0)}turn(){return this._turn}board(){const t=[];let e=[];for(let s=S.a8;s<=S.h1;s++)this._board[s]==null?e.push(null):e.push({square:w(s),type:this._board[s].type,color:this._board[s].color}),s+1&136&&(t.push(e),e=[],s+=8);return t}squareColor(t){if(t in S){const e=S[t];return(j(e)+Z(e))%2===0?"light":"dark"}return null}history({verbose:t=!1}={}){const e=[],s=[];for(;this._history.length>0;)e.push(this._undoMove());for(;;){const r=e.pop();if(!r)break;t?s.push(new z(this,r)):s.push(this._moveToSan(r,this._moves())),this._makeMove(r)}return s}_getPositionCount(t){return this._positionCount.get(t)??0}_incPositionCount(){this._positionCount.set(this._hash,(this._positionCount.get(this._hash)??0)+1)}_decPositionCount(t){const e=this._positionCount.get(t)??0;e===1?this._positionCount.delete(t):this._positionCount.set(t,e-1)}_pruneComments(){const t=[],e={},s=r=>{r in this._comments&&(e[r]=this._comments[r])};for(;this._history.length>0;)t.push(this._undoMove());for(s(this.fen());;){const r=t.pop();if(!r)break;this._makeMove(r),s(this.fen())}this._comments=e}getComment(){return this._comments[this.fen()]}setComment(t){this._comments[this.fen()]=t.replace("{","[").replace("}","]")}deleteComment(){return this.removeComment()}removeComment(){const t=this._comments[this.fen()];return delete this._comments[this.fen()],t}getComments(){return this._pruneComments(),Object.keys(this._comments).map(t=>({fen:t,comment:this._comments[t]}))}deleteComments(){return this.removeComments()}removeComments(){return this._pruneComments(),Object.keys(this._comments).map(t=>{const e=this._comments[t];return delete this._comments[t],{fen:t,comment:e}})}setCastlingRights(t,e){for(const r of[P,F])e[r]!==void 0&&(e[r]?this._castling[t]|=le[r]:this._castling[t]&=~le[r]);this._updateCastlingRights();const s=this.getCastlingRights(t);return(e[P]===void 0||e[P]===s[P])&&(e[F]===void 0||e[F]===s[F])}getCastlingRights(t){return{[P]:(this._castling[t]&le[P])!==0,[F]:(this._castling[t]&le[F])!==0}}moveNumber(){return this._moveNumber}}window.Chess=As;;
-
 </script>
-
-<script>
-(function(){
+<script>(function(){
 "use strict";
 
 var CDN = 'https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/';
 var MATE_CP = 10000;
 
 var CLS = {
-  best:       {label:'أفضل نقلة', color:'var(--best)'},
-  excellent:  {label:'ممتازة',    color:'var(--excellent)'},
-  good:       {label:'جيدة',      color:'var(--good)'},
-  inaccuracy: {label:'عدم دقة',   color:'var(--inaccuracy)'},
-  mistake:    {label:'غلطة',      color:'var(--mistake)'},
-  blunder:    {label:'غلطة فادحة',color:'var(--blunder)'}
+  brilliant:  {label:'نقلة عبقرية',  sym:'!!', color:'var(--brilliant)'},
+  great:      {label:'نقلة رائعة',   sym:'!',  color:'var(--great)'},
+  best:       {label:'أحسن نقلة',    sym:'★',  color:'var(--best)'},
+  good:       {label:'نقلة جيدة',    sym:'',   color:'var(--good)'},
+  book:       {label:'Book (افتتاح)', sym:'📖', color:'var(--book)'},
+  inaccuracy: {label:'عدم دقة',      sym:'?!', color:'var(--inaccuracy)'},
+  mistake:    {label:'غلطة',         sym:'?',  color:'var(--mistake)'},
+  blunder:    {label:'غلطة فادحة',   sym:'??', color:'var(--blunder)'}
 };
 
 var $ = function(id){ return document.getElementById(id); };
-var el = function(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function isArabic(s){ return /[\u0600-\u06FF]/.test(String(s||'')); }
 
 function AppError(msg){ this.message = msg; }
 
-/* ---------------- eval helpers ---------------- */
-
+/* ---------- eval math ---------- */
 function mateCp(v){
   if (v === 0) return -MATE_CP;
   return v > 0 ? (MATE_CP - v*100) : (-MATE_CP - v*100);
@@ -235,32 +252,20 @@ function accuracyOf(losses){
   var acc = 103.1668 * Math.exp(-0.04354*avg) - 3.1669;
   return Math.max(0, Math.min(100, acc));
 }
-function classify(lossWin, isBest){
-  if (isBest) return 'best';
-  if (lossWin < 2) return 'excellent';
-  if (lossWin < 5) return 'good';
-  if (lossWin < 10) return 'inaccuracy';
-  if (lossWin < 20) return 'mistake';
-  return 'blunder';
-}
 
-/* ---------------- engine ---------------- */
-
+/* ---------- engine ---------- */
 function Engine(worker){
   var self = this;
-  this.worker = worker;
-  this.handlers = [];
-  this.dead = false;
+  this.worker = worker; this.handlers = [];
   worker.onmessage = function(e){ self._line(String(e.data)); };
   worker.onerror = function(e){ self._line('__ERROR__ ' + ((e && (e.message || e.type)) || 'worker error')); };
 }
 Engine.prototype._line = function(line){
   var hs = this.handlers.slice();
-  for (var i=0;i<hs.length;i++){ try { hs[i](line); } catch(err){} }
+  for (var i=0;i<hs.length;i++){ try { hs[i](line); } catch(e){} }
 };
 Engine.prototype.on = function(fn){
-  var self = this;
-  this.handlers.push(fn);
+  var self = this; this.handlers.push(fn);
   return function(){ self.handlers = self.handlers.filter(function(x){ return x !== fn; }); };
 };
 Engine.prototype.send = function(cmd){ this.worker.postMessage(cmd); };
@@ -270,7 +275,7 @@ Engine.prototype.waitFor = function(pred, ms, what){
     var timer = setTimeout(function(){ off(); reject(new Error('المحرك ماردّش (' + (what||'انتظار') + ')')); }, ms);
     function off(){ clearTimeout(timer); un(); }
     var un = self.on(function(line){
-      if (line.indexOf('__ERROR__') === 0){ off(); reject(new Error('المحرك وقف: ' + line.slice(10))); return; }
+      if (line.indexOf('__ERROR__') === 0){ off(); reject(new Error('المحرك وقف')); return; }
       if (pred(line)){ off(); resolve(line); }
     });
   });
@@ -279,28 +284,29 @@ Engine.prototype.init = function(){
   var self = this;
   this.send('uci');
   return this.waitFor(function(l){ return l.indexOf('uciok') === 0; }, 25000, 'تشغيل المحرك').then(function(){
-    // خد بالك: النسخة دي بتقع لو طلبت منها Hash كبير (64 مثلًا)، فبنسيبها 16
     self.send('setoption name Hash value 16');
+    self.send('setoption name MultiPV value 2');
     self.send('isready');
-    return self.waitFor(function(l){ return l.indexOf('readyok') === 0; }, 10000, 'تجهيز المحرك')
-      .catch(function(){ /* مش مشكلة، نكمل ونشوف */ });
+    return self.waitFor(function(l){ return l.indexOf('readyok') === 0; }, 10000, 'تجهيز المحرك').catch(function(){});
   });
 };
 Engine.prototype.analyse = function(fen, depth){
   var self = this;
-  var score = null, best = null;
+  var best = {}, pv = {};
   var un = this.on(function(line){
-    if (line.indexOf('info ') === 0){
-      var m = line.match(/\bscore (cp|mate) (-?\d+)/);
-      if (m) score = { type: m[1], value: parseInt(m[2], 10) };
-      var bm = line.match(/\bbestmove (\S+)/);
-      if (bm) best = bm[1];
-    }
+    if (line.indexOf('info ') !== 0) return;
+    var m = line.match(/\bscore (cp|mate) (-?\d+)/);
+    if (!m) return;
+    var mp = line.match(/\bmultipv (\d+)/);
+    var k = mp ? parseInt(mp[1], 10) : 1;
+    best[k] = { type: m[1], value: parseInt(m[2], 10) };
+    var bm = line.match(/\bpv (\S+)/);
+    if (bm) pv[k] = bm[1];
   });
-  var done = this.waitFor(function(l){ return l.indexOf('bestmove') === 0; }, 90000, 'تحليل النقلة').then(function(line){
+  var done = this.waitFor(function(l){ return l.indexOf('bestmove') === 0; }, 60000, 'تحليل النقلة').then(function(line){
     un();
     var mv = line.split(/\s+/)[1];
-    return { score: score, best: (mv && mv !== '(none)') ? mv : best };
+    return { score1: best[1] || null, score2: best[2] || null, best: (mv && mv !== '(none)') ? mv : (pv[1] || null) };
   }, function(err){ un(); throw err; });
   this.send('position fen ' + fen);
   this.send('go depth ' + depth);
@@ -312,33 +318,28 @@ function getEngine(onNote){
   if (enginePromise) return enginePromise;
   enginePromise = (async function(){
     if (typeof Worker === 'undefined') throw new AppError('المتصفح ده مش بيدعم تشغيل المحرك.');
-    // 1) WASM build from CDN, loaded through a blob worker
     try {
       var js = await fetch(CDN + 'stockfish.wasm.js').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); });
       var patched = js.replace('locateFile:function(e){return e}', 'locateFile:function(e){return "' + CDN + 'stockfish.wasm"}');
       var url = URL.createObjectURL(new Blob([patched], { type:'application/javascript' }));
       var e1 = new Engine(new Worker(url));
       await e1.init();
-      e1.kind = 'wasm';
       return e1;
     } catch(err1) {
       if (window.console && console.warn) console.warn('wasm engine failed:', err1 && err1.message);
       if (onNote) onNote('المحرك الـWASM مشتغلش، بجرب النسخة الاحتياطية…');
     }
-    // 2) asm.js fallback (bigger, slower, but works almost everywhere)
     var js2 = await fetch(CDN + 'stockfish.js').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); });
     var url2 = URL.createObjectURL(new Blob([js2], { type:'application/javascript' }));
     var e2 = new Engine(new Worker(url2));
     await e2.init();
-    e2.kind = 'asm';
     return e2;
   })();
   enginePromise.catch(function(){ enginePromise = null; });
   return enginePromise;
 }
 
-/* ---------------- link parsing ---------------- */
-
+/* ---------- link parsing ---------- */
 function parseLink(raw){
   var url;
   try { url = new URL(raw); } catch(e){ throw new AppError('اللينك مش مفهوم. الزق لينك ماتش كامل من lichess أو chess.com.'); }
@@ -352,7 +353,6 @@ function parseLink(raw){
     if (!m) throw new AppError('مش لاقي كود الماتش في لينك lichess. اللينك عادة شكله: lichess.org/AbCd1234');
     return { site:'lichess', id:m[1] };
   }
-
   if (host === 'chess.com' || host === 'api.chess.com'){
     var id = null, mm;
     if ((mm = url.pathname.match(/\/(?:game|analysis\/game)\/(?:live|daily)\/(\d+)/))) id = mm[1];
@@ -362,8 +362,7 @@ function parseLink(raw){
     if (!id) throw new AppError('مش لاقي رقم الماتش في لينك chess.com. اللينك عادة شكله: chess.com/game/live/123456789');
     return { site:'chess.com', id:id, user:user || null };
   }
-
-  throw new AppError('اللينك لازم يكون من lichess.org أو chess.com. (' + esc(host) + ')');
+  throw new AppError('اللينك لازم يكون من lichess.org أو chess.com.');
 }
 
 async function fetchLichessPgn(id){
@@ -379,7 +378,6 @@ async function fetchLichessPgn(id){
 }
 
 async function fetchChessComPgn(id, user){
-  // chess.com ما بيديش الماتش من الرقم لوحده في الـAPI العام، فبندور في أرشيف اللاعب
   if (!user){
     var err = new AppError('chess.com مش بيدي الماتش من اللينك لوحده. اكتب اسم اللاعب على chess.com في الخانة اللي فوق واضغط «حلّل» تاني.');
     err.needUser = true;
@@ -407,11 +405,10 @@ async function fetchChessComPgn(id, user){
       if (g && g.url && g.url.split('/').pop() === String(id) && g.pgn) return g.pgn;
     }
   }
-  throw new AppError('مش لاقي الماتش ده في آخر 18 شهر من ماتشات «' + user + '» على chess.com. اتأكد إن اسم اللاعب صح وإن الماتش بتاعه.');
+  throw new AppError('مش لاقي الماتش ده في آخر 18 شهر من ماتشات «' + user + '» على chess.com.');
 }
 
-/* ---------------- game preparation ---------------- */
-
+/* ---------- game loading ---------- */
 function loadGame(pgn){
   var chess = new Chess();
   var loaded = false;
@@ -429,20 +426,18 @@ function loadGame(pgn){
   var headers = {};
   try { headers = (chess.getHeaders ? chess.getHeaders() : (chess.header ? chess.header() : {})) || {}; } catch(e){ headers = {}; }
 
-  var fens = [];
-  var list = [];
+  var fens = [], list = [];
   for (var i=0;i<moves.length;i++){
     var m = moves[i];
     var before = m.before || (fens.length ? fens[fens.length-1] : null);
     if (!before && i === 0) before = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-    var uci = m.lan || (m.from + m.to + (m.promotion || ''));
     fens.push(before);
-    list.push({ san:m.san, uci:uci, color:m.color, before:before, after:m.after || null, from:m.from, to:m.to });
+    list.push({ san:m.san, uci:m.lan || (m.from + m.to + (m.promotion || '')), color:m.color,
+                before:before, after:m.after || null, from:m.from, to:m.to, piece:m.piece, captured:m.captured || null });
   }
   var lastFen = moves[moves.length-1].after;
   if (lastFen) fens.push(lastFen);
-
-  return { moves:list, fens:fens, headers:headers };
+  return { moves:list, fens:fens, headers:headers, startFen:list[0].before };
 }
 
 function terminalOf(fen){
@@ -460,49 +455,110 @@ function withTimeout(promise, ms){
     promise.then(function(v){ clearTimeout(t); resolve(v); }, function(e){ clearTimeout(t); reject(e); });
   });
 }
-
-function uciToSan(fen, uci){  try {
-    var c = new Chess(fen);
-    var ms = c.moves({ verbose:true });
+function uciToSan(fen, uci){
+  try {
+    var c = new Chess(fen), ms = c.moves({ verbose:true });
     for (var i=0;i<ms.length;i++){
-      var u = ms[i].from + ms[i].to + (ms[i].promotion || '');
-      if (u === uci) return ms[i].san;
+      if ((ms[i].from + ms[i].to + (ms[i].promotion || '')) === uci) return ms[i].san;
     }
   } catch(e){}
   return uci;
 }
 
-/* ---------------- analysis ---------------- */
+/* ---------- openings book (simple) ---------- */
+var BOOK = [
+  'e4 d4 Nf3 c4 g3 b3 f4 Nc3 e3 d3 b4 a3 h3',
+  'e5 c5 e6 c6 d5 Nf6 g6 d6 Nc6 b6 f5 a6 Nc6 e5 d5 Bb4',
+  'Nf3 Nc3 d4 c3 Bb5 Bc4 d3 Nc6 c4 e3 g3 Be2',
+  'Nc6 Nf6 d5 e6 c5 g6 e5 d6 Nc6 Bb4 Be7 c6',
+  'd4 c4 Nc3 Nf3 Bg5 Bf4 e4 e3 g3 Bxf6 cxd5',
+  'Nf6 e6 d5 c5 g6 Nc6 e5 Bb4 Be7 d6',
+  'Nc3 Bc4 d3 Nf3 Bg5 Qd2 e4 Be3 f4 h3',
+  'd5 Nf6 c5 e6 g6 Nc6 Bf5 e5 c6',
+  'Bg5 Bxf6 e4 Nf3 Bc4 d4 c4 Nc3 e3 Bd3',
+  'e6 Be7 d5 Nf6 c5 Nc6 b6 Bb7',
+  'e4 d4 Nf3 c4 Bc4 d3 Nc3 Be3 c3 h3 Re1',
+  'c5 e6 d5 Nc6 e5 g6 Be7 Nf6',
+  'O-O c3 d4 Re1 Nbd2 Nf1 h3 Be3 Qc2',
+  'O-O d6 Nc6 e5 c6 Be7 Re8',
+  'b3 Bb2 g3 Bg2 O-O d3 e4 Nbd2 Re1 c4',
+  'b6 Bb7 e6 g6 Bg7 d5 Nf6',
+  'f4 Nf3 e3 b3 Bb5 Bb2 O-O d3',
+  'd5 Nf6 g6 c5 Bg7 e6 Nc6',
+  'e3 d4 Nf3 Bd3 c4 Nc3 b3 Bb2 O-O',
+  'd5 Nf6 e6 c5 Be7 Nc6',
+  'c4 Nc3 g3 Bg2 Nf3 O-O d4 b3 Bb2 e4',
+  'e5 Nc6 Nf6 d5 g6 Bb4 Bc5',
+  'a3 h3 Nf3 d4 c4 Nc3 e4 Bb2',
+  'a6 h6 Nf6 d5 c5 Nc6 e6 b6'
+];
+function isBook(ply, san){
+  if (ply >= BOOK.length) return false;
+  var row = BOOK[ply].split(' ');
+  var clean = String(san).replace(/[+#!?]/g, '');
+  for (var i=0;i<row.length;i++){ if (row[i] === clean) return true; }
+  return false;
+}
 
+/* ---------- material / sacrifice ---------- */
+var VAL = { p:1, n:3, b:3, r:5, q:9, k:0 };
+function sacrificeInfo(move, fenAfter, moverColor){
+  var movedVal = VAL[move.piece] || 0;
+  var capVal = move.captured ? (VAL[move.captured] || 0) : 0;
+  if (movedVal - capVal < 2) return false;      // لازم يبذل مادة حقيقية
+  try {
+    var c = new Chess(fenAfter);
+    if (typeof c.attackers !== 'function') return movedVal >= 3 && capVal <= 1;
+    var opp = (moverColor === 'w') ? 'b' : 'w';
+    var atk = c.attackers(move.to, opp) || [];
+    if (!atk.length) return false;              // مش مهدد، مش تضحية
+    var def = c.attackers(move.to, moverColor) || [];
+    if (!def.length) return true;               // مكشوف ومش محمي
+    // محمي بقطعة أرخص من اللي بتهاجم => تضحية حقيقية
+    var minAtk = 99;
+    for (var i=0;i<atk.length;i++){
+      var p = c.get(atk[i]);
+      if (p && VAL[p.type] < minAtk) minAtk = VAL[p.type];
+    }
+    return minAtk < movedVal - capVal + 1;
+  } catch(e){ return false; }
+}
+
+/* ---------- classification ---------- */
+function classifyMove(mv){
+  var loss = mv.loss;
+  if (mv.isBook && loss < 10) return 'book';
+  if (mv.sacrifice && loss < 3 && winPct(mv.beforePov) > 35) return 'brilliant';
+  if (mv.isBest && mv.secondGap >= 10 && winPct(mv.beforePov) < 95) return 'great';
+  if (loss < 2) return 'best';
+  if (loss < 5) return 'good';
+  if (loss < 10) return 'inaccuracy';
+  if (loss < 20) return 'mistake';
+  return 'blunder';
+}
+
+/* ---------- analysis ---------- */
 async function analyseGame(game, depth, onProgress){
   var engine = await getEngine(function(note){ setStatus(note, 5); });
-  var fens = game.fens;
-  var positions = [];
-  var fallbackCp = 0;
+  var fens = game.fens, positions = [], fallback = 0;
   for (var i=0;i<fens.length;i++){
-    var fen = fens[i];
-    var turn = fen.split(' ')[1];
-    var term = terminalOf(fen);
+    var fen = fens[i], turn = fen.split(' ')[1], term = terminalOf(fen);
     if (term){
-      // مات أو تعادل: مفيش داعي نسأل المحرك (وبيعلق في المواضع المنتهية)
-      var cpTerm = (term === 'mate') ? -MATE_CP : 0;
-      positions.push({ fen:fen, whiteCp: (turn === 'w' ? cpTerm : -cpTerm), best:null, terminal:term });
+      var cpT = (term === 'mate') ? -MATE_CP : 0;
+      positions.push({ fen:fen, whiteCp:(turn === 'w' ? cpT : -cpT), best:null, second:null, terminal:term });
       onProgress(i+1, fens.length);
       continue;
     }
     var res = null;
-    try {
-      res = await withTimeout(engine.analyse(fen, depth), 45000);
-    } catch(err){
-      try { engine.send('stop'); } catch(e2){}
-      res = null;
-    }
-    var cp;
-    if (res){ cp = scoreToCp(res.score); fallbackCp = cp; }
-    else { cp = fallbackCp; }
+    try { res = await withTimeout(engine.analyse(fen, depth), 45000); }
+    catch(err){ try { engine.send('stop'); } catch(e2){} res = null; }
+    var cp = res ? scoreToCp(res.score1) : fallback;
+    if (res) fallback = cp;
+    var cp2 = res ? scoreToCp(res.score2) : cp;
     positions.push({
       fen: fen,
       whiteCp: (turn === 'w' ? cp : -cp),
+      secondCp: (turn === 'w' ? cp2 : -cp2),
       best: res ? (res.best || null) : null
     });
     onProgress(i+1, fens.length);
@@ -516,34 +572,116 @@ async function analyseGame(game, depth, onProgress){
     var afterPov = positions[j+1].whiteCp * sign;
     mv.whiteBefore = positions[j].whiteCp;
     mv.whiteAfter = positions[j+1].whiteCp;
-    var loss = winPct(beforePov) - winPct(afterPov);
-    mv.loss = Math.max(0, loss);
+    mv.beforePov = beforePov;
+    mv.loss = Math.max(0, winPct(beforePov) - winPct(afterPov));
     mv.isBest = !!(positions[j].best && positions[j].best === mv.uci);
-    mv.cls = classify(mv.loss, mv.isBest);
+    var secondPov = (positions[j].secondCp != null ? positions[j].secondCp : positions[j].whiteCp) * sign;
+    mv.secondGap = Math.max(0, winPct(beforePov) - winPct(secondPov));
     mv.bestUci = positions[j].best;
     mv.bestSan = (mv.bestUci && mv.bestUci !== mv.uci) ? uciToSan(mv.before, mv.bestUci) : null;
-    mv.bestCpWhite = mv.bestUci ? positions[j].whiteCp : null;
+    mv.isBook = isBook(j, mv.san);
+    mv.sacrifice = sacrificeInfo(mv, mv.after, mv.color);
+    mv.cls = classifyMove(mv);
   }
 
-  var wLosses = [], bLosses = [];
-  var wCount = {blunder:0, mistake:0, inaccuracy:0}, bCount = {blunder:0, mistake:0, inaccuracy:0};
-  for (var k=0;k<moves.length;k++){
-    var m2 = moves[k];
-    if (m2.color === 'w'){ wLosses.push(m2.loss); if (wCount[m2.cls] != null) wCount[m2.cls]++; }
-    else { bLosses.push(m2.loss); if (bCount[m2.cls] != null) bCount[m2.cls]++; }
+  var wL = [], bL = [], wC = {}, bC = {};
+  ['brilliant','great','best','good','book','inaccuracy','mistake','blunder'].forEach(function(k){ wC[k]=0; bC[k]=0; });
+  for (var k2=0;k2<moves.length;k2++){
+    var m2 = moves[k2];
+    if (m2.color === 'w'){ wL.push(m2.loss); wC[m2.cls]++; } else { bL.push(m2.loss); bC[m2.cls]++; }
   }
-  return {
-    moves: moves,
-    positions: positions,
-    accW: accuracyOf(wLosses),
-    accB: accuracyOf(bLosses),
-    countsW: wCount,
-    countsB: bCount
-  };
+  return { moves:moves, positions:positions, accW:accuracyOf(wL), accB:accuracyOf(bL), countsW:wC, countsB:bC };
 }
 
-/* ---------------- rendering ---------------- */
+/* ---------- state + board ---------- */
+var S = { game:null, res:null, idx:0, flipped:false };
 
+var GLYPH = { p:'♟', n:'♞', b:'♝', r:'♜', q:'♛', k:'♚' };
+var GLYPH_W = { p:'♙', n:'♘', b:'♗', r:'♖', q:'♕', k:'♔' };
+
+function fenAt(idx){
+  if (!S.game) return null;
+  if (idx === 0) return S.game.startFen;
+  var m = S.game.moves[idx-1];
+  return m.after || S.game.fens[idx];
+}
+
+function renderBoard(){
+  var fen = fenAt(S.idx);
+  if (!fen) return;
+  var parts = fen.split(' ');
+  var rows = parts[0].split('/');
+  var grid = [];
+  for (var r=0;r<8;r++){
+    var line = [], file = 0;
+    for (var i=0;i<rows[r].length;i++){
+      var ch = rows[r][i];
+      if (/[1-8]/.test(ch)){ for (var k=0;k<parseInt(ch,10);k++) line.push(null); }
+      else line.push(ch);
+    }
+    grid.push(line);
+  }
+  var played = (S.idx > 0) ? S.game.moves[S.idx-1] : null;
+  var html = '';
+  for (var vr=0;vr<8;vr++){
+    for (var vf=0;vf<8;vf++){
+      var rank = S.flipped ? 7-vr : vr;
+      var fileI = S.flipped ? 7-vf : vf;
+      var piece = grid[rank][fileI];
+      var isLight = ((rank + fileI) % 2 === 0);
+      var sqName = 'abcdefgh'[fileI] + (8-rank);
+      var cls = 'sq ' + (isLight ? 'light' : 'dark');
+      var inner = '';
+      if (piece){
+        var isWhite = piece === piece.toUpperCase();
+        var type = piece.toLowerCase();
+        inner += '<span class="pc ' + (isWhite?'w':'b') + '">' + (isWhite ? GLYPH_W[type] : GLYPH[type]) + '</span>';
+      }
+      if (played && played.to === sqName){
+        inner += '<span class="to"></span>';
+        var c = CLS[played.cls];
+        inner += '<span class="bdg" style="background:' + c.color + '">' + (c.sym || '') + '</span>';
+      }
+      if (played && played.from === sqName) inner += '<span class="from"></span>';
+      if (vf === 0) inner += '<span class="co">' + (8-rank) + '</span>';
+      if (vr === 7) inner += '<span class="co2">' + 'abcdefgh'[fileI] + '</span>';
+      html += '<div class="' + cls + '">' + inner + '</div>';
+    }
+  }
+  $('board').innerHTML = html;
+
+  var cap = '';
+  if (played){
+    var num = Math.floor((S.idx-1)/2) + 1;
+    var dots = (played.color === 'w') ? '.' : '...';
+    var c2 = CLS[played.cls];
+    cap = '<span class="num">' + num + dots + '</span> <span class="num">' + esc(played.san) + '</span>'
+        + '<span class="badge" style="background:' + c2.color + '">' + (c2.sym ? c2.sym + ' ' : '') + c2.label + '</span>';
+  } else {
+    cap = 'بداية الماتش';
+  }
+  $('movecap').innerHTML = cap;
+
+  var cp = (S.idx === 0) ? 0 : S.res.positions[S.idx].whiteCp;
+  var pct = winPct(cp);
+  $('evalbar').innerHTML = '<i style="width:' + pct.toFixed(1) + '%"></i><b>' + esc(evalText(cp)) + '</b>';
+
+  var rowsEls = document.querySelectorAll('#movesCard tbody tr');
+  for (var t=0;t<rowsEls.length;t++) rowsEls[t].classList.remove('cur');
+  if (played){
+    var rowIdx = Math.floor((S.idx-1)/2);
+    var row = document.querySelectorAll('#movesCard tbody tr')[rowIdx];
+    if (row) row.classList.add('cur');
+  }
+}
+
+function setIdx(i){
+  if (!S.game) return;
+  S.idx = Math.max(0, Math.min(S.game.moves.length, i));
+  renderBoard();
+}
+
+/* ---------- rendering ---------- */
 function setStatus(text, pct){
   var s = $('status');
   s.classList.remove('hidden');
@@ -552,156 +690,134 @@ function setStatus(text, pct){
 }
 function hideStatus(){ $('status').classList.add('hidden'); }
 function showError(msg){
-  hideStatus();
   var s = $('status');
-  s.classList.remove('hidden');
-  s.classList.remove('ok');
+  s.classList.remove('hidden','ok');
   s.classList.add('err');
   $('statusText').textContent = msg;
   $('statusBar').style.width = '0%';
 }
-function resetStatusStyle(){ var s=$('status'); s.classList.remove('err','ok'); }
+function resetStatusStyle(){ $('status').classList.remove('err','ok'); }
 
 function openingName(h){
   if (h.Opening) return h.Opening;
-  if (h.ECOUrl){
-    var slug = String(h.ECOUrl).split('/').pop().replace(/-/g, ' ');
-    if (slug) return slug;
-  }
+  if (h.ECOUrl){ var slug = String(h.ECOUrl).split('/').pop().replace(/-/g,' '); if (slug) return slug; }
   if (h.ECO) return 'كود ' + h.ECO;
   return null;
 }
 
-function renderGame(game, res, pgn){
+function renderGame(game, res){
   var h = game.headers;
   var white = h.White || 'الأبيض', black = h.Black || 'الأسود';
   var wr = h.WhiteElo ? ' <small>(' + esc(h.WhiteElo) + ')</small>' : '';
   var br = h.BlackElo ? ' <small>(' + esc(h.BlackElo) + ')</small>' : '';
-  var date = (h.UTCDate || h.Date || '').replace(/\./g, '/');
+  var date = (h.UTCDate || h.Date || '').replace(/\./g,'/');
   var tc = null;
   if (h.TimeControl){
     var tcm = String(h.TimeControl).match(/^(\d+)\+?(\d+)?/);
-    if (tcm){
-      var base = Math.round(parseInt(tcm[1], 10) / 60);
-      var inc = parseInt(tcm[2] || '0', 10);
-      tc = '<span class="num">' + base + '+' + inc + '</span> دقيقة';
-    }
+    if (tcm) tc = '<span class="num">' + Math.round(parseInt(tcm[1],10)/60) + '+' + parseInt(tcm[2]||'0',10) + '</span> دقيقة';
   }
   var op = openingName(h);
-  var finalCp = res.positions[res.positions.length-1].whiteCp;
-  var whitePct = winPct(finalCp);
-
-  var html = '';
-  html += '<div class="players"><span>' + esc(white) + wr + '</span><span>' + esc(black) + br + '</span></div>';
-  html += '<div class="meta">';
+  var html = '<div class="players"><span>' + esc(white) + wr + '</span><span>' + esc(black) + br + '</span></div><div class="meta">';
   if (h.Result) html += '<span class="res">النتيجة: <span class="num">' + esc(h.Result) + '</span></span>';
   if (op) html += '<span>الافتتاح: ' + esc(op) + '</span>';
   if (tc) html += '<span>' + tc + '</span>';
   if (date) html += '<span>' + esc(date) + '</span>';
   html += '</div>';
-  html += '<div class="evalbar" title="التقييم النهائي"><i style="width:' + whitePct.toFixed(1) + '%"></i><b>' + esc(evalText(finalCp)) + '</b></div>';
-  html += '<div class="legend"><span>التقييم النهائي من ناحية الأبيض</span></div>';
   $('gameCard').innerHTML = html;
 }
 
 function renderAccuracy(game, res){
   var h = game.headers;
-  var white = h.White || 'الأبيض', black = h.Black || 'الأسود';
-  function sub(c){ return 'غلطة فادحة: ' + c.blunder + ' · غلطة: ' + c.mistake + ' · عدم دقة: ' + c.inaccuracy; }
+  function sub(c){ return 'عبقرية <span class="num">' + c.brilliant + '</span> · رائعة <span class="num">' + c.great + '</span> · فادحة <span class="num">' + c.blunder + '</span> · غلطة <span class="num">' + c.mistake + '</span>'; }
   var html = '<h2>دقة اللاعبين</h2><div class="accgrid">';
-  html += '<div class="accbox"><div class="nm">' + esc(white) + ' (أبيض)</div><div class="big">' + (res.accW == null ? '—' : res.accW.toFixed(1) + '%') + '</div><div class="sub">' + sub(res.countsW) + '</div></div>';
-  html += '<div class="accbox"><div class="nm">' + esc(black) + ' (أسود)</div><div class="big">' + (res.accB == null ? '—' : res.accB.toFixed(1) + '%') + '</div><div class="sub">' + sub(res.countsB) + '</div></div>';
+  html += '<div class="accbox"><div class="nm">' + esc(h.White || 'الأبيض') + ' (أبيض)</div><div class="big">' + (res.accW == null ? '—' : res.accW.toFixed(1) + '%') + '</div><div class="sub">' + sub(res.countsW) + '</div></div>';
+  html += '<div class="accbox"><div class="nm">' + esc(h.Black || 'الأسود') + ' (أسود)</div><div class="big">' + (res.accB == null ? '—' : res.accB.toFixed(1) + '%') + '</div><div class="sub">' + sub(res.countsB) + '</div></div>';
   html += '</div>';
   $('accCard').innerHTML = html;
 }
 
 function renderChart(game, res){
-  var W = 340, H = 130, pad = 8;
-  var moves = res.moves;
-  var n = moves.length;
+  var W = 340, H = 130, pad = 8, n = res.moves.length;
   var vals = [res.positions[0].whiteCp];
-  for (var i=0;i<moves.length;i++) vals.push(moves[i].whiteAfter);
-  var clamp = function(v){ return Math.max(-600, Math.min(600, v)); };
-  function x(i){ return n === 0 ? W/2 : pad + (W - 2*pad) * (i / n); }
-  function y(v){ return pad + (H - 2*pad) * (1 - (clamp(v) + 600) / 1200); }
-
-  var pts = vals.map(function(v, i){ return x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
+  for (var i=0;i<res.moves.length;i++) vals.push(res.moves[i].whiteAfter);
+  function clamp(v){ return Math.max(-600, Math.min(600, v)); }
+  function x(i){ return n === 0 ? W/2 : pad + (W-2*pad)*(i/n); }
+  function y(v){ return pad + (H-2*pad)*(1-(clamp(v)+600)/1200); }
+  var pts = vals.map(function(v,i){ return x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
   var area = 'M' + x(0).toFixed(1) + ',' + y(0).toFixed(1) + ' L' + pts.split(' ').join(' L') + ' L' + x(n).toFixed(1) + ',' + y(0).toFixed(1) + ' Z';
-  var zeroY = y(0);
-
-  var dots = '';
-  for (var k=0;k<moves.length;k++){
-    if (moves[k].cls === 'blunder'){
-      dots += '<circle cx="' + x(k+1).toFixed(1) + '" cy="' + y(moves[k].whiteAfter).toFixed(1) + '" r="2.6" fill="var(--blunder)" />';
+  var zy = y(0), dots = '';
+  for (var k=0;k<res.moves.length;k++){
+    if (res.moves[k].cls === 'blunder' || res.moves[k].cls === 'brilliant'){
+      dots += '<circle cx="' + x(k+1).toFixed(1) + '" cy="' + y(res.moves[k].whiteAfter).toFixed(1) + '" r="2.6" fill="' + CLS[res.moves[k].cls].color + '" />';
     }
   }
-
-  var svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="رسم التقييم">'
-    + '<rect x="0" y="0" width="' + W + '" height="' + zeroY.toFixed(1) + '" fill="#f8fafc" />'
-    + '<rect x="0" y="' + zeroY.toFixed(1) + '" width="' + W + '" height="' + (H - zeroY).toFixed(1) + '" fill="#eef1f4" />'
-    + '<line x1="0" y1="' + zeroY.toFixed(1) + '" x2="' + W + '" y2="' + zeroY.toFixed(1) + '" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />'
-    + '<path d="' + area + '" fill="rgba(15,118,110,.14)" stroke="none" />'
-    + '<polyline points="' + pts + '" fill="none" stroke="var(--brand)" stroke-width="1.6" stroke-linejoin="round" />'
-    + dots
-    + '</svg>';
-
-  var html = '<h2>التقييم عبر الماتش</h2>' + svg;
-  html += '<div class="legend"><span>فوق الخط = الأبيض متقدم · تحت الخط = الأسود متقدم</span><span><span class="dot" style="background:var(--blunder)"></span>غلطة فادحة</span></div>';
-  $('chartCard').innerHTML = html;
+  var svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">'
+    + '<rect x="0" y="0" width="' + W + '" height="' + zy.toFixed(1) + '" fill="#f8fafc" />'
+    + '<rect x="0" y="' + zy.toFixed(1) + '" width="' + W + '" height="' + (H-zy).toFixed(1) + '" fill="#eef1f4" />'
+    + '<line x1="0" y1="' + zy.toFixed(1) + '" x2="' + W + '" y2="' + zy.toFixed(1) + '" stroke="#cbd5e1" stroke-dasharray="3 3" />'
+    + '<path d="' + area + '" fill="rgba(15,118,110,.14)" />'
+    + '<polyline points="' + pts + '" fill="none" stroke="var(--brand)" stroke-width="1.6" />' + dots + '</svg>';
+  $('chartCard').innerHTML = '<h2>التقييم عبر الماتش</h2>' + svg
+    + '<div class="legend"><span>فوق الخط = الأبيض متقدم · تحت الخط = الأسود متقدم</span></div>';
 }
 
 function renderAdvice(game, res){
-  var bad = res.moves.filter(function(m){ return m.cls === 'blunder' || m.cls === 'mistake' || m.cls === 'inaccuracy'; });
-  bad.sort(function(a,b){ return b.loss - a.loss; });
-  var top = bad.slice(0, 12);
-  var html = '<h2>أحسن نقلة بدل الغلط</h2>';
-  if (!top.length){
-    html += '<p class="hint">مفيش غلطات واضحة في الماتش ده. لعب نضيف من الطرفين.</p>';
-    $('adviceCard').innerHTML = html;
-    return;
-  }
+  var pick = res.moves.filter(function(m){ return ['brilliant','great','blunder','mistake','inaccuracy'].indexOf(m.cls) !== -1; });
+  pick.sort(function(a,b){ return b.loss - a.loss; });
+  var top = pick.slice(0, 14);
+  var html = '<h2>أهم النقلات</h2>';
+  if (!top.length){ $('adviceCard').innerHTML = html + '<p class="hint">مفيش غلطات واضحة ولا نقلات مميزة في الماتش ده.</p>'; return; }
   html += '<div class="advice">';
   for (var i=0;i<top.length;i++){
     var m = top[i];
     var mover = (m.color === 'w') ? (game.headers.White || 'الأبيض') : (game.headers.Black || 'الأسود');
     var idx = res.moves.indexOf(m);
     var num = Math.floor(idx/2) + 1;
-    var moveNo = (m.color === 'w' ? num + '.' : num + '...');
-    html += '<div class="adv">'
-      + '<div class="hd">النقلة <span class="num">' + esc(moveNo) + '</span> — ' + esc(mover) + ' <span class="tag ' + m.cls + '">' + CLS[m.cls].label + '</span></div>'
-      + 'لعب <span class="mv">' + esc(m.san) + '</span> — أحسن نقلة كانت <span class="mv">' + esc(m.bestSan || '—') + '</span>'
-      + '<div class="why">التقييم قبل <span class="evv">' + esc(evalText(m.whiteBefore)) + '</span> وبعد <span class="evv">' + esc(evalText(m.whiteAfter)) + '</span> · خسارة ' + Math.round(m.loss) + ' نقطة احتمال</div>'
+    var moveNo = (m.color === 'w') ? num + '.' : num + '...';
+    var c = CLS[m.cls];
+    html += '<div class="adv" data-idx="' + (idx+1) + '">'
+      + '<div class="hd">النقلة <span class="num">' + esc(moveNo) + '</span> — ' + esc(mover)
+      + ' <span class="tag ' + m.cls + '">' + (c.sym ? c.sym + ' ' : '') + c.label + '</span></div>'
+      + 'لعب <span class="mv">' + esc(m.san) + '</span>'
+      + (m.bestSan ? ' — أحسن نقلة كانت <span class="mv">' + esc(m.bestSan) + '</span>' : '')
+      + '<div class="why">التقييم قبل <span class="evv">' + esc(evalText(m.whiteBefore)) + '</span> وبعد <span class="evv">' + esc(evalText(m.whiteAfter)) + '</span></div>'
       + '</div>';
   }
   html += '</div>';
   $('adviceCard').innerHTML = html;
+  var advs = document.querySelectorAll('#adviceCard .adv');
+  for (var a=0;a<advs.length;a++){
+    advs[a].addEventListener('click', function(){ setIdx(parseInt(this.getAttribute('data-idx'),10)); $('boardCard').scrollIntoView({behavior:'smooth',block:'center'}); });
+  }
 }
 
 function renderMoves(game, res){
   var moves = res.moves;
-  var html = '<h2>النقلات والتقييم</h2>';
-  html += '<table class="mv"><thead><tr><th></th><th>الأبيض</th><th>الأسود</th></tr></thead><tbody>';
+  var html = '<h2>النقلات والتصنيف</h2><table class="mv"><thead><tr><th></th><th>الأبيض</th><th>الأسود</th></tr></thead><tbody>';
   for (var i=0;i<moves.length;i+=2){
-    html += '<tr><td class="n">' + (i/2 + 1) + '</td>';
-    html += cellHtml(moves[i]);
-    html += moves[i+1] ? cellHtml(moves[i+1]) : '<td></td>';
-    html += '</tr>';
+    html += '<tr><td class="n">' + (i/2+1) + '</td>' + cell(moves[i], i) + (moves[i+1] ? cell(moves[i+1], i+1) : '<td></td>') + '</tr>';
   }
-  html += '</tbody></table>';
-  html += '<div class="legend">';
-  ['best','excellent','good','inaccuracy','mistake','blunder'].forEach(function(k){
+  html += '</tbody></table><div class="legend">';
+  ['brilliant','great','best','good','book','inaccuracy','mistake','blunder'].forEach(function(k){
     html += '<span><span class="dot" style="background:' + CLS[k].color + '"></span>' + CLS[k].label + '</span>';
   });
   html += '</div>';
   $('movesCard').innerHTML = html;
 
-  function cellHtml(m){
-    return '<td class="c ' + m.cls + '"><span class="san">' + esc(m.san) + '</span> <span class="ev">' + esc(evalText(m.whiteAfter)) + '</span></td>';
+  var tds = document.querySelectorAll('#movesCard td.c');
+  for (var t=0;t<tds.length;t++){
+    tds[t].addEventListener('click', function(){ setIdx(parseInt(this.getAttribute('data-idx'),10) + 1); });
+  }
+
+  function cell(m, idx){
+    var c = CLS[m.cls];
+    var sym = c.sym ? '<span class="mk" style="color:' + c.color + '">' + c.sym + '</span>' : '';
+    return '<td class="c ' + m.cls + '" data-idx="' + idx + '"><span class="san">' + esc(m.san) + '</span>' + sym
+      + '<span class="ev">' + esc(evalText(m.whiteAfter)) + '</span></td>';
   }
 }
 
-/* ---------------- main flow ---------------- */
-
+/* ---------- main flow ---------- */
 var busy = false;
 
 async function run(){
@@ -710,30 +826,24 @@ async function run(){
   var rawPgn = $('pgn').value.trim();
   var depth = parseInt($('depth').value, 10) || 14;
   var ccUser = $('ccUser').value.trim();
+  var pgn = null, sourceLabel = '';
 
-  var pgn = null;
-  var sourceLabel = '';
-
-  busy = true;
-  $('go').disabled = true;
+  busy = true; $('go').disabled = true;
   $('result').classList.add('hidden');
   resetStatusStyle();
 
   try {
     if (rawPgn && (rawPgn.indexOf('[Event') !== -1 || /^\s*1\./.test(rawPgn) || rawPgn.split('\n').length > 3)){
-      pgn = rawPgn;
-      sourceLabel = 'نص الماتش';
+      pgn = rawPgn; sourceLabel = 'نص الماتش';
       setStatus('بقرا نص الماتش…', 4);
     } else if (rawUrl){
       var info = parseLink(rawUrl);
       if (info.site === 'lichess'){
         setStatus('بجيب الماتش من lichess…', 4);
-        pgn = await fetchLichessPgn(info.id);
-        sourceLabel = 'lichess';
+        pgn = await fetchLichessPgn(info.id); sourceLabel = 'lichess';
       } else {
         setStatus('بجيب الماتش من chess.com…', 4);
-        pgn = await fetchChessComPgn(info.id, ccUser || info.user);
-        sourceLabel = 'chess.com';
+        pgn = await fetchChessComPgn(info.id, ccUser || info.user); sourceLabel = 'chess.com';
       }
     } else {
       throw new AppError('الزق لينك ماتش الأول (lichess أو chess.com) أو نص PGN.');
@@ -743,51 +853,53 @@ async function run(){
     var game = loadGame(pgn);
     if (!game.moves.length) throw new AppError('الماتش مفيهوش نقلات.');
 
-    var total = game.fens.length;
     var res = await analyseGame(game, depth, function(done, all){
-      var pct = 8 + 88 * (done/all);
-      setStatus('بحلل النقلة ' + done + ' من ' + all + '…', pct);
+      setStatus('بحلل النقلة ' + done + ' من ' + all + '…', 8 + 88*(done/all));
     });
 
-    renderGame(game, res, pgn);
+    S.game = game; S.res = res; S.idx = 0;
+    renderGame(game, res);
     renderAccuracy(game, res);
     renderChart(game, res);
     renderAdvice(game, res);
     renderMoves(game, res);
     $('result').classList.remove('hidden');
+    renderBoard();
     setStatus('خلص التحليل: ' + res.moves.length + ' نقلة من ' + sourceLabel, 100);
     $('status').classList.add('ok');
     $('result').scrollIntoView({ behavior:'smooth', block:'start' });
   } catch(err){
-    var msg = (err && err.message) ? err.message : 'حصل خطأ غير متوقع.';
-    if (err && err.needUser){
-      $('ccBox').classList.remove('hidden');
-      $('ccUser').focus();
-    }
-    showError(msg);
+    if (err && err.needUser){ $('ccBox').classList.remove('hidden'); $('ccUser').focus(); }
+    showError((err && err.message) ? err.message : 'حصل خطأ غير متوقع.');
   } finally {
-    busy = false;
-    $('go').disabled = false;
+    busy = false; $('go').disabled = false;
   }
 }
 
+/* ---------- wiring ---------- */
 $('go').addEventListener('click', run);
 $('url').addEventListener('keydown', function(e){ if (e.key === 'Enter') run(); });
 $('ccUser').addEventListener('keydown', function(e){ if (e.key === 'Enter') run(); });
-
-// show the chess.com username box as soon as a chess.com link without a username is pasted
 $('url').addEventListener('input', function(){
   var v = $('url').value.trim();
   if (/chess\.com/i.test(v) && !/username=|user=|\/member\//i.test(v)) $('ccBox').classList.remove('hidden');
 });
+$('navStart').addEventListener('click', function(){ setIdx(0); });
+$('navPrev').addEventListener('click', function(){ setIdx(S.idx-1); });
+$('navNext').addEventListener('click', function(){ setIdx(S.idx+1); });
+$('navEnd').addEventListener('click', function(){ if (S.game) setIdx(S.game.moves.length); });
+$('navFlip').addEventListener('click', function(){ S.flipped = !S.flipped; renderBoard(); });
+document.addEventListener('keydown', function(e){
+  if (!S.game) return;
+  if (e.key === 'ArrowLeft') setIdx(S.idx+1);
+  else if (e.key === 'ArrowRight') setIdx(S.idx-1);
+  else if (e.key === 'Home') setIdx(0);
+  else if (e.key === 'End') setIdx(S.game.moves.length);
+});
 
-// service worker (only when served over http/https)
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
-  window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
-  });
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 }
-
 $('formHint').textContent = 'أول تحليل بياخد وقت أطول شوية لأن المحرك بيتنزّل مرة واحدة، وبعدها كل تحليل بيبقى أسرع.';
 window.__APP_READY = true;
 })();

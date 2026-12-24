@@ -1,4 +1,4 @@
-const CACHE = 'chess-analysis-v1';
+const CACHE = 'chess-analysis-v2';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'
 ];
